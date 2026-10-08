@@ -21,6 +21,7 @@ import java.util.Objects;
 public class FinTracker {
     private static final BigDecimal VALOR_MAXIMO = new BigDecimal("99999999.99");
     private static final int TAMANHO_MAXIMO_DESCRICAO = 100;
+    public static final int TAMANHO_MAXIMO_OBSERVACAO = 500;
 
     private final Repositorio<Transacao> transacoes;
     private final Repositorio<TransacaoMensal> recorrencias;
@@ -32,29 +33,49 @@ public class FinTracker {
 
     public Transacao adicionarTransacao(String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data)
             throws EntradaInvalidaException {
-        validarCampos(descricao, valor, tipo, data);
-        return transacoes.adicionar(new Transacao(null, descricao.trim(), valor, tipo, data));
+        return adicionarTransacao(descricao, valor, tipo, data, null);
+    }
+
+    public Transacao adicionarTransacao(String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data,
+                                        String observacao) throws EntradaInvalidaException {
+        validarCampos(descricao, valor, tipo, data, observacao);
+        return transacoes.adicionar(new Transacao(null, descricao.trim(), valor, tipo, data, null, observacao));
     }
 
     public Transacao atualizarTransacao(int id, String descricao, BigDecimal valor, TipoTransacao tipo,
                                         LocalDate data) throws EntradaInvalidaException, TransacaoNaoEncontradaException {
-        validarCampos(descricao, valor, tipo, data);
+        return atualizarTransacao(id, descricao, valor, tipo, data, null);
+    }
+
+    public Transacao atualizarTransacao(int id, String descricao, BigDecimal valor, TipoTransacao tipo,
+                                        LocalDate data, String observacao)
+            throws EntradaInvalidaException, TransacaoNaoEncontradaException {
+        validarCampos(descricao, valor, tipo, data, observacao);
         Transacao transacao = transacoes.buscarPorId(id).orElseThrow(() -> naoEncontrada(id));
         transacao.setDescricao(descricao.trim());
         transacao.setValor(valor);
         transacao.setTipo(tipo);
         transacao.setData(data);
+        transacao.setObservacao(observacao);
         transacoes.atualizar(transacao);
         return transacao;
     }
 
     public TransacaoMensal adicionarTransacaoMensal(String descricao, BigDecimal valor, TipoTransacao tipo,
                                                     LocalDate dataInicio, int diaDoMes) throws EntradaInvalidaException {
-        validarCampos(descricao, valor, tipo, dataInicio);
+        return adicionarTransacaoMensal(descricao, valor, tipo, dataInicio, diaDoMes, null);
+    }
+
+    public TransacaoMensal adicionarTransacaoMensal(String descricao, BigDecimal valor, TipoTransacao tipo,
+                                                    LocalDate dataInicio, int diaDoMes, String observacao)
+            throws EntradaInvalidaException {
+        validarCampos(descricao, valor, tipo, dataInicio, observacao);
         if (diaDoMes < 1 || diaDoMes > 31) {
             throw new EntradaInvalidaException("O dia do mês deve estar entre 1 e 31.");
         }
-        return recorrencias.adicionar(new TransacaoMensal(null, descricao.trim(), valor, tipo, dataInicio, diaDoMes));
+        TransacaoMensal regra = new TransacaoMensal(null, descricao.trim(), valor, tipo, dataInicio, diaDoMes);
+        regra.setObservacao(observacao);
+        return recorrencias.adicionar(regra);
     }
 
     public void removerTransacao(int id) throws TransacaoNaoEncontradaException {
@@ -148,8 +169,8 @@ public class FinTracker {
         return new TransacaoNaoEncontradaException("Transação com ID " + id + " não encontrada.");
     }
 
-    private void validarCampos(String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data)
-            throws EntradaInvalidaException {
+    private void validarCampos(String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data,
+                               String observacao) throws EntradaInvalidaException {
         if (descricao == null || descricao.trim().isEmpty()) {
             throw new EntradaInvalidaException("A descrição não pode ser vazia.");
         }
@@ -167,6 +188,9 @@ public class FinTracker {
         }
         if (data == null) {
             throw new EntradaInvalidaException("A data é obrigatória.");
+        }
+        if (observacao != null && observacao.trim().length() > TAMANHO_MAXIMO_OBSERVACAO) {
+            throw new EntradaInvalidaException("A observação deve ter no máximo " + TAMANHO_MAXIMO_OBSERVACAO + " caracteres.");
         }
     }
 }

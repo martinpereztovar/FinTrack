@@ -41,6 +41,16 @@ class GeracaoRecorrenciaTest {
     }
 
     @Test
+    void ocorrenciasGeradasCopiamAObservacaoDaRegra() throws Exception {
+        finTracker.adicionarTransacaoMensal("Netflix", new BigDecimal("40"), TipoTransacao.DESPESA,
+                LocalDate.of(2025, 3, 1), 1, "plano família");
+
+        finTracker.gerarOcorrenciasPendentes(LocalDate.of(2025, 3, 20));
+
+        assertEquals("plano família", finTracker.listarTransacoes().get(0).getObservacao());
+    }
+
+    @Test
     void ocorrenciasApontamParaARegra() throws Exception {
         TransacaoMensal regra = regra(LocalDate.of(2025, 3, 1), 1);
 

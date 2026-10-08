@@ -52,6 +52,22 @@ class TransacaoDAOTest {
     }
 
     @Test
+    void observacaoEhPersistidaEPodeSerNula() throws Exception {
+        Transacao com = nova("com", "1", TipoTransacao.DESPESA);
+        com.setObservacao("linha 1\nlinha 2");
+        Transacao sem = nova("sem", "1", TipoTransacao.DESPESA);
+        dao.adicionar(com);
+        dao.adicionar(sem);
+
+        assertEquals("linha 1\nlinha 2", dao.buscarPorId(com.getId()).orElseThrow().getObservacao());
+        assertNull(dao.buscarPorId(sem.getId()).orElseThrow().getObservacao());
+
+        com.setObservacao(null);
+        dao.atualizar(com);
+        assertNull(dao.buscarPorId(com.getId()).orElseThrow().getObservacao());
+    }
+
+    @Test
     void valoresDecimaisNaoPerdemPrecisao() {
         dao.adicionar(nova("a", "19.99", TipoTransacao.DESPESA));
         dao.adicionar(nova("b", "0.01", TipoTransacao.DESPESA));

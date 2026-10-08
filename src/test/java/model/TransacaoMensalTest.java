@@ -28,6 +28,14 @@ class TransacaoMensalTest {
     }
 
     @Test
+    void ocorrenciaHerdaAObservacaoDaRegra() {
+        TransacaoMensal regra = regra(10);
+        regra.setObservacao("conta conjunta");
+
+        assertEquals("conta conjunta", regra.gerarOcorrencia(YearMonth.of(2025, 4)).getObservacao());
+    }
+
+    @Test
     void gerarOcorrenciaCopiaDadosEApontaParaARegra() {
         Transacao ocorrencia = regra(15).gerarOcorrencia(YearMonth.of(2025, 5));
 

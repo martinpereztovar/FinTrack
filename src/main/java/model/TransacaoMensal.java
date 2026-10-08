@@ -45,7 +45,7 @@ public class TransacaoMensal extends Transacao {
     }
 
     public Transacao gerarOcorrencia(YearMonth mes) {
-        return new Transacao(null, getDescricao(), getValor(), getTipo(), dataEm(mes), getId());
+        return new Transacao(null, getDescricao(), getValor(), getTipo(), dataEm(mes), getId(), getObservacao());
     }
 
     @Override

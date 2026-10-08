@@ -23,22 +23,24 @@ public class TransacaoDAO extends DaoJdbc<Transacao> {
 
     @Override
     protected String sqlSelect() {
-        return "SELECT id, descricao, valor, tipo, data, recorrencia_id FROM transacoes";
+        return "SELECT id, descricao, valor, tipo, data, recorrencia_id, observacao FROM transacoes";
     }
 
     @Override
     protected String sqlInserir() {
-        return "INSERT INTO transacoes (descricao, valor, tipo, data, recorrencia_id) VALUES (?, ?, ?, ?, ?)";
+        return "INSERT INTO transacoes (descricao, valor, tipo, data, recorrencia_id, observacao) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
     }
 
     @Override
     protected String sqlAtualizar() {
-        return "UPDATE transacoes SET descricao = ?, valor = ?, tipo = ?, data = ?, recorrencia_id = ? WHERE id = ?";
+        return "UPDATE transacoes SET descricao = ?, valor = ?, tipo = ?, data = ?, recorrencia_id = ?, "
+                + "observacao = ? WHERE id = ?";
     }
 
     @Override
     protected int totalParametros() {
-        return 5;
+        return 6;
     }
 
     @Override
@@ -52,6 +54,7 @@ public class TransacaoDAO extends DaoJdbc<Transacao> {
         } else {
             ps.setInt(5, t.getRecorrenciaId());
         }
+        ps.setString(6, t.getObservacao());
     }
 
     @Override
@@ -64,6 +67,7 @@ public class TransacaoDAO extends DaoJdbc<Transacao> {
                 rs.getBigDecimal("valor"),
                 TipoTransacao.valueOf(rs.getString("tipo")),
                 LocalDate.parse(rs.getString("data")),
-                recorrenciaId);
+                recorrenciaId,
+                rs.getString("observacao"));
     }
 }

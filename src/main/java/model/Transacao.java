@@ -13,6 +13,7 @@ public class Transacao implements Entidade {
     private TipoTransacao tipo;
     private LocalDate data;
     private Integer recorrenciaId;
+    private String observacao;
 
     public Transacao(Integer id, String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data) {
         this(id, descricao, valor, tipo, data, null);
@@ -20,12 +21,18 @@ public class Transacao implements Entidade {
 
     public Transacao(Integer id, String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data,
                      Integer recorrenciaId) {
+        this(id, descricao, valor, tipo, data, recorrenciaId, null);
+    }
+
+    public Transacao(Integer id, String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data,
+                     Integer recorrenciaId, String observacao) {
         this.id = id;
         this.descricao = descricao;
         this.valor = normalizar(valor);
         this.tipo = Objects.requireNonNull(tipo, "tipo");
         this.data = Objects.requireNonNull(data, "data");
         this.recorrenciaId = recorrenciaId;
+        setObservacao(observacao);
     }
 
     private static BigDecimal normalizar(BigDecimal valor) {
@@ -80,6 +87,15 @@ public class Transacao implements Entidade {
 
     public Integer getRecorrenciaId() {
         return recorrenciaId;
+    }
+
+    public String getObservacao() {
+        return observacao;
+    }
+
+    /** Texto vazio ou só com espaços vira nulo (sem observação). */
+    public void setObservacao(String observacao) {
+        this.observacao = observacao == null || observacao.isBlank() ? null : observacao.trim();
     }
 
     public boolean isGeradaPorRecorrencia() {

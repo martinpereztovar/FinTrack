@@ -49,6 +49,16 @@ class RecorrenciaDAOTest {
     }
 
     @Test
+    void observacaoDaRegraEhPersistida() {
+        TransacaoMensal regra = nova();
+        regra.setObservacao("plano família");
+
+        dao.adicionar(regra);
+
+        assertEquals("plano família", dao.buscarPorId(regra.getId()).orElseThrow().getObservacao());
+    }
+
+    @Test
     void atualizarGuardaOMesJaGerado() throws Exception {
         TransacaoMensal regra = dao.adicionar(nova());
         regra.setGeradoAte(YearMonth.of(2025, 3));

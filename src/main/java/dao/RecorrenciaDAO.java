@@ -24,24 +24,24 @@ public class RecorrenciaDAO extends DaoJdbc<TransacaoMensal> {
 
     @Override
     protected String sqlSelect() {
-        return "SELECT id, descricao, valor, tipo, data_inicio, dia_do_mes, gerado_ate FROM recorrencias";
+        return "SELECT id, descricao, valor, tipo, data_inicio, dia_do_mes, gerado_ate, observacao FROM recorrencias";
     }
 
     @Override
     protected String sqlInserir() {
-        return "INSERT INTO recorrencias (descricao, valor, tipo, data_inicio, dia_do_mes, gerado_ate) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+        return "INSERT INTO recorrencias (descricao, valor, tipo, data_inicio, dia_do_mes, gerado_ate, observacao) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
     }
 
     @Override
     protected String sqlAtualizar() {
         return "UPDATE recorrencias SET descricao = ?, valor = ?, tipo = ?, data_inicio = ?, dia_do_mes = ?, "
-                + "gerado_ate = ? WHERE id = ?";
+                + "gerado_ate = ?, observacao = ? WHERE id = ?";
     }
 
     @Override
     protected int totalParametros() {
-        return 6;
+        return 7;
     }
 
     @Override
@@ -56,6 +56,7 @@ public class RecorrenciaDAO extends DaoJdbc<TransacaoMensal> {
         } else {
             ps.setString(6, r.getGeradoAte().toString());
         }
+        ps.setString(7, r.getObservacao());
     }
 
     @Override
@@ -67,6 +68,7 @@ public class RecorrenciaDAO extends DaoJdbc<TransacaoMensal> {
                 TipoTransacao.valueOf(rs.getString("tipo")),
                 LocalDate.parse(rs.getString("data_inicio")),
                 rs.getInt("dia_do_mes"));
+        regra.setObservacao(rs.getString("observacao"));
         String geradoAte = rs.getString("gerado_ate");
         if (geradoAte != null) {
             regra.setGeradoAte(YearMonth.parse(geradoAte));

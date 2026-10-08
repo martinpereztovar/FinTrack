@@ -85,6 +85,33 @@ class FinTrackerTest {
     }
 
     @Test
+    void observacaoEhGuardadaEAparada() throws Exception {
+        Transacao t = finTracker.adicionarTransacao("a", BigDecimal.TEN, TipoTransacao.DESPESA, HOJE, "  parcela 2/5 ");
+
+        assertEquals("parcela 2/5", t.getObservacao());
+        assertNull(adicionar("b", "1", TipoTransacao.DESPESA, HOJE).getObservacao());
+    }
+
+    @Test
+    void observacaoMuitoLongaEhRejeitada() {
+        String longa = "x".repeat(FinTracker.TAMANHO_MAXIMO_OBSERVACAO + 1);
+
+        assertThrows(EntradaInvalidaException.class,
+                () -> finTracker.adicionarTransacao("a", BigDecimal.TEN, TipoTransacao.DESPESA, HOJE, longa));
+    }
+
+    @Test
+    void atualizarAlteraEApagaAObservacao() throws Exception {
+        Transacao t = finTracker.adicionarTransacao("a", BigDecimal.TEN, TipoTransacao.DESPESA, HOJE, "antes");
+
+        finTracker.atualizarTransacao(t.getId(), "a", BigDecimal.TEN, TipoTransacao.DESPESA, HOJE, "depois");
+        assertEquals("depois", finTracker.listarTransacoes().get(0).getObservacao());
+
+        finTracker.atualizarTransacao(t.getId(), "a", BigDecimal.TEN, TipoTransacao.DESPESA, HOJE, "");
+        assertNull(finTracker.listarTransacoes().get(0).getObservacao());
+    }
+
+    @Test
     void descricaoEhAparada() throws EntradaInvalidaException {
         assertEquals("Café", adicionar("  Café  ", "5", TipoTransacao.DESPESA, HOJE).getDescricao());
     }

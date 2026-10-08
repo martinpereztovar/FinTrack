@@ -41,6 +41,18 @@ class TransacaoTest {
     }
 
     @Test
+    void observacaoVaziaOuSoComEspacosViraNula() {
+        Transacao t = new Transacao(1, "a", BigDecimal.TEN, TipoTransacao.RECEITA, LocalDate.of(2025, 1, 1),
+                null, "   ");
+
+        assertNull(t.getObservacao());
+        t.setObservacao("  paguei no cartão  ");
+        assertEquals("paguei no cartão", t.getObservacao());
+        t.setObservacao("");
+        assertNull(t.getObservacao());
+    }
+
+    @Test
     void transacaoComRecorrenciaIdEhMarcadaComoGerada() {
         Transacao t = new Transacao(1, "a", BigDecimal.TEN, TipoTransacao.RECEITA, LocalDate.of(2025, 1, 1), 5);
 
