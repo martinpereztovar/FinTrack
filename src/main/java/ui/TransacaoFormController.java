@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -27,6 +28,7 @@ public class TransacaoFormController {
     @FXML private Label lblErro;
     @FXML private TextField txtDescricao;
     @FXML private TextField txtValor;
+    @FXML private TextArea txtObservacao;
     @FXML private RadioButton rbReceita;
     @FXML private RadioButton rbDespesa;
     @FXML private DatePicker dpData;
@@ -64,6 +66,7 @@ public class TransacaoFormController {
         txtValor.setText(existente.getValor().toPlainString().replace('.', ','));
         (existente.isReceita() ? rbReceita : rbDespesa).setSelected(true);
         dpData.setValue(existente.getData());
+        txtObservacao.setText(existente.getObservacao());
         chkRecorrente.setVisible(false);
         chkRecorrente.setManaged(false);
     }
@@ -82,13 +85,14 @@ public class TransacaoFormController {
             BigDecimal valor = Formatador.lerValor(txtValor.getText());
             TipoTransacao tipo = rbReceita.isSelected() ? TipoTransacao.RECEITA : TipoTransacao.DESPESA;
             LocalDate data = dpData.getValue();
+            String observacao = txtObservacao.getText();
 
             if (existente != null) {
-                finTracker.atualizarTransacao(existente.getId(), descricao, valor, tipo, data);
+                finTracker.atualizarTransacao(existente.getId(), descricao, valor, tipo, data, observacao);
             } else if (chkRecorrente.isSelected()) {
-                finTracker.adicionarTransacaoMensal(descricao, valor, tipo, data, spnDia.getValue());
+                finTracker.adicionarTransacaoMensal(descricao, valor, tipo, data, spnDia.getValue(), observacao);
             } else {
-                finTracker.adicionarTransacao(descricao, valor, tipo, data);
+                finTracker.adicionarTransacao(descricao, valor, tipo, data, observacao);
             }
             fechar();
         } catch (EntradaInvalidaException | TransacaoNaoEncontradaException e) {

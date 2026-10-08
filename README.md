@@ -7,7 +7,7 @@ Sistema de controle de finanças pessoais em Java, com interface gráfica (JavaF
 
 ## Funcionalidades
 
-- Cadastrar receitas e despesas, com data escolhida em um calendário
+- Cadastrar receitas e despesas, com data escolhida em um calendário e observação opcional
 - Editar e remover transações (com confirmação ao remover)
 - Listar em tabela, com filtro por tipo (receita/despesa) e por mês
 - Saldo atual sempre visível
@@ -22,7 +22,7 @@ Sistema de controle de finanças pessoais em Java, com interface gráfica (JavaF
 | Generics | `Repositorio<T>`, `RepositorioGenerico<T>`, `DaoJdbc<T>`, `Colecoes` (curingas `? extends T`, `? super T`) |
 | JavaFX + FXML + CSS | `src/main/resources/fxml`, `src/main/resources/css`, pacote `ui` |
 | JDBC | `Conexao`, `TransacaoDAO`, `RecorrenciaDAO` (`PreparedStatement`, `ResultSet`, `commit`/`rollback`) |
-| JUnit 5 | `src/test/java` (68 testes, DAOs testados com SQLite em memória) |
+| JUnit 5 | `src/test/java` (81 testes, DAOs testados com SQLite em memória) |
 
 Valores monetários usam `BigDecimal` (duas casas), evitando erros de arredondamento de `double`.
 
@@ -52,7 +52,7 @@ FinTrack/
 
 ## Banco de dados
 
-SQLite, em um arquivo `fintrack.db` criado automaticamente na pasta de execução (ignorado pelo Git).
+SQLite, em um arquivo `fintrack.db` criado automaticamente na pasta de execução (ignorado pelo Git). Bancos criados por versões anteriores são migrados automaticamente (a coluna `observacao` é adicionada sem perder dados).
 
 ```sql
 CREATE TABLE recorrencias (
@@ -62,7 +62,8 @@ CREATE TABLE recorrencias (
     tipo VARCHAR(10) NOT NULL,
     data_inicio DATE NOT NULL,
     dia_do_mes INTEGER NOT NULL,
-    gerado_ate VARCHAR(7)            -- último mês já gerado (AAAA-MM)
+    gerado_ate VARCHAR(7),           -- último mês já gerado (AAAA-MM)
+    observacao TEXT
 );
 
 CREATE TABLE transacoes (
@@ -71,7 +72,8 @@ CREATE TABLE transacoes (
     valor DECIMAL(10,2) NOT NULL,
     tipo VARCHAR(10) NOT NULL,       -- RECEITA ou DESPESA
     data DATE NOT NULL,
-    recorrencia_id INTEGER REFERENCES recorrencias(id) ON DELETE SET NULL
+    recorrencia_id INTEGER REFERENCES recorrencias(id) ON DELETE SET NULL,
+    observacao TEXT
 );
 ```
 

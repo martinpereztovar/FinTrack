@@ -34,6 +34,7 @@ public class PrincipalController {
     @FXML private TableColumn<Transacao, String> colValor;
     @FXML private TableColumn<Transacao, String> colTipo;
     @FXML private TableColumn<Transacao, String> colOrigem;
+    @FXML private TableColumn<Transacao, String> colObservacao;
     @FXML private ComboBox<String> cmbTipo;
     @FXML private ComboBox<String> cmbMes;
     @FXML private Label lblSaldo;
@@ -52,6 +53,8 @@ public class PrincipalController {
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo().getRotulo()));
         colOrigem.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().isGeradaPorRecorrencia() ? "Recorrente" : "Avulsa"));
+        colObservacao.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getObservacao() == null ? "" : c.getValue().getObservacao().replaceAll("\\s+", " ")));
         colValor.setCellFactory(coluna -> new TableCell<>() {
             @Override
             protected void updateItem(String texto, boolean vazio) {

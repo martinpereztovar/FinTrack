@@ -7,6 +7,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -44,8 +45,10 @@
             </HBox>
             <Label fx:id="lblData" text="Data" GridPane.rowIndex="3" />
             <DatePicker fx:id="dpData" editable="false" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <CheckBox fx:id="chkRecorrente" text="Repetir todo mês" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-            <HBox fx:id="boxRecorrencia" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
+            <Label text="Observação" GridPane.rowIndex="4" GridPane.valignment="TOP" />
+            <TextArea fx:id="txtObservacao" prefRowCount="3" promptText="Opcional (até 500 caracteres)" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <CheckBox fx:id="chkRecorrente" text="Repetir todo mês" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <HBox fx:id="boxRecorrencia" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="6">
                <children>
                   <Label text="No dia" />
                   <Spinner fx:id="spnDia" prefWidth="90.0" />
