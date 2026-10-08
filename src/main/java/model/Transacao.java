@@ -1,25 +1,45 @@
 package model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Objects;
 import utils.Formatador;
 
-public class Transacao {
-    private int id;
+public class Transacao implements Entidade {
+    private Integer id;
     private String descricao;
-    private double valor;
-    private boolean ehReceita;
+    private BigDecimal valor;
+    private TipoTransacao tipo;
     private LocalDate data;
+    private Integer recorrenciaId;
 
-    public Transacao(int id, String descricao, double valor, boolean ehReceita, LocalDate data) {
-        this.id = id;
-        this.descricao = descricao;
-        this.valor = valor;
-        this.ehReceita = ehReceita;
-        this.data = data;
+    public Transacao(Integer id, String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data) {
+        this(id, descricao, valor, tipo, data, null);
     }
 
-    public int getId() {
+    public Transacao(Integer id, String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data,
+                     Integer recorrenciaId) {
+        this.id = id;
+        this.descricao = descricao;
+        this.valor = normalizar(valor);
+        this.tipo = Objects.requireNonNull(tipo, "tipo");
+        this.data = Objects.requireNonNull(data, "data");
+        this.recorrenciaId = recorrenciaId;
+    }
+
+    private static BigDecimal normalizar(BigDecimal valor) {
+        return Objects.requireNonNull(valor, "valor").setScale(2, RoundingMode.HALF_UP);
+    }
+
+    @Override
+    public Integer getId() {
         return id;
+    }
+
+    @Override
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getDescricao() {
@@ -30,26 +50,45 @@ public class Transacao {
         this.descricao = descricao;
     }
 
-    public double getValor() {
+    public BigDecimal getValor() {
         return valor;
     }
 
-    public void setValor(double valor) {
-        this.valor = valor;
+    public void setValor(BigDecimal valor) {
+        this.valor = normalizar(valor);
     }
 
-    public boolean isEhReceita() {
-        return ehReceita;
+    public TipoTransacao getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoTransacao tipo) {
+        this.tipo = Objects.requireNonNull(tipo, "tipo");
+    }
+
+    public boolean isReceita() {
+        return tipo == TipoTransacao.RECEITA;
     }
 
     public LocalDate getData() {
         return data;
     }
 
+    public void setData(LocalDate data) {
+        this.data = Objects.requireNonNull(data, "data");
+    }
+
+    public Integer getRecorrenciaId() {
+        return recorrenciaId;
+    }
+
+    public boolean isGeradaPorRecorrencia() {
+        return recorrenciaId != null;
+    }
+
     @Override
     public String toString() {
-        String tipo = ehReceita ? "Receita" : "Despesa";
-        return String.format("#%d [%s] %s - %s (%s)",
-                id, tipo, descricao, Formatador.formatarValor(valor), Formatador.formatarData(data));
+        return String.format("#%s [%s] %s - %s (%s)",
+                id, tipo.getRotulo(), descricao, Formatador.formatarValor(valor), Formatador.formatarData(data));
     }
 }

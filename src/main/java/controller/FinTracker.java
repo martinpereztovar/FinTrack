@@ -1,76 +1,117 @@
 package controller;
 
+import model.Resumo;
+import model.TipoTransacao;
 import model.Transacao;
 import model.TransacaoMensal;
 import exceptions.EntradaInvalidaException;
 import exceptions.TransacaoNaoEncontradaException;
+import repository.Repositorio;
+import utils.Colecoes;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.time.YearMonth;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 public class FinTracker {
-    private List<Transacao> transacoes = new ArrayList<>();
-    private int proximoId = 1;
+    private static final BigDecimal VALOR_MAXIMO = new BigDecimal("99999999.99");
+    private static final int TAMANHO_MAXIMO_DESCRICAO = 100;
 
-    public Transacao adicionarTransacao(String descricao, double valor, boolean ehReceita, LocalDate data)
+    private final Repositorio<Transacao> transacoes;
+    private final Repositorio<TransacaoMensal> recorrencias;
+
+    public FinTracker(Repositorio<Transacao> transacoes, Repositorio<TransacaoMensal> recorrencias) {
+        this.transacoes = transacoes;
+        this.recorrencias = recorrencias;
+    }
+
+    public Transacao adicionarTransacao(String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data)
             throws EntradaInvalidaException {
-        validarCampos(descricao, valor);
-        Transacao transacao = new Transacao(proximoId++, descricao, valor, ehReceita, data);
-        transacoes.add(transacao);
+        validarCampos(descricao, valor, tipo, data);
+        return transacoes.adicionar(new Transacao(null, descricao.trim(), valor, tipo, data));
+    }
+
+    public Transacao atualizarTransacao(int id, String descricao, BigDecimal valor, TipoTransacao tipo,
+                                        LocalDate data) throws EntradaInvalidaException, TransacaoNaoEncontradaException {
+        validarCampos(descricao, valor, tipo, data);
+        Transacao transacao = transacoes.buscarPorId(id).orElseThrow(() -> naoEncontrada(id));
+        transacao.setDescricao(descricao.trim());
+        transacao.setValor(valor);
+        transacao.setTipo(tipo);
+        transacao.setData(data);
+        transacoes.atualizar(transacao);
         return transacao;
     }
 
-    public Transacao adicionarTransacaoMensal(String descricao, double valor, boolean ehReceita,
-                                               LocalDate data, int diaDoMes) throws EntradaInvalidaException {
-        validarCampos(descricao, valor);
-        Transacao transacao = new TransacaoMensal(proximoId++, descricao, valor, ehReceita, data, diaDoMes);
-        transacoes.add(transacao);
-        return transacao;
-    }
-
-    public List<Transacao> listarTransacoes() {
-        return transacoes;
-    }
-
-    public List<Transacao> listarPorTipo(boolean ehReceita) {
-        List<Transacao> filtradas = new ArrayList<>();
-        for (Transacao t : transacoes) {
-            if (t.isEhReceita() == ehReceita) {
-                filtradas.add(t);
-            }
+    public TransacaoMensal adicionarTransacaoMensal(String descricao, BigDecimal valor, TipoTransacao tipo,
+                                                    LocalDate dataInicio, int diaDoMes) throws EntradaInvalidaException {
+        validarCampos(descricao, valor, tipo, dataInicio);
+        if (diaDoMes < 1 || diaDoMes > 31) {
+            throw new EntradaInvalidaException("O dia do mês deve estar entre 1 e 31.");
         }
-        return filtradas;
+        return recorrencias.adicionar(new TransacaoMensal(null, descricao.trim(), valor, tipo, dataInicio, diaDoMes));
     }
 
     public void removerTransacao(int id) throws TransacaoNaoEncontradaException {
-        Transacao transacao = buscarPorId(id);
-        transacoes.remove(transacao);
+        transacoes.remover(id);
     }
 
-    public double calcularSaldoTotal() {
-        double saldo = 0;
-        for (Transacao t : transacoes) {
-            saldo += t.isEhReceita() ? t.getValor() : -t.getValor();
-        }
-        return saldo;
+    public void removerRecorrencia(int id) throws TransacaoNaoEncontradaException {
+        recorrencias.remover(id);
     }
 
-    private Transacao buscarPorId(int id) throws TransacaoNaoEncontradaException {
-        for (Transacao t : transacoes) {
-            if (t.getId() == id) {
-                return t;
-            }
-        }
-        throw new TransacaoNaoEncontradaException("Transação com ID " + id + " não encontrada.");
+    public List<Transacao> listarTransacoes() {
+        return listar(null, null);
     }
 
-    private void validarCampos(String descricao, double valor) throws EntradaInvalidaException {
+    /** Lista da mais recente para a mais antiga; tipo e mes nulos significam "sem filtro". */
+    public List<Transacao> listar(TipoTransacao tipo, YearMonth mes) {
+        List<Transacao> filtradas = Colecoes.filtrar(transacoes.listarTodos(),
+                t -> (tipo == null || t.getTipo() == tipo) && (mes == null || YearMonth.from(t.getData()).equals(mes)));
+        filtradas.sort(Comparator.comparing(Transacao::getData).thenComparing(Transacao::getId).reversed());
+        return filtradas;
+    }
+
+    public List<TransacaoMensal> listarRecorrencias() {
+        return recorrencias.listarTodos();
+    }
+
+    public Resumo resumir(Collection<? extends Transacao> lista) {
+        BigDecimal receitas = Colecoes.somar(Colecoes.filtrar(lista, Transacao::isReceita), Transacao::getValor);
+        BigDecimal despesas = Colecoes.somar(Colecoes.filtrar(lista, t -> !t.isReceita()), Transacao::getValor);
+        return new Resumo(receitas, despesas);
+    }
+
+    public BigDecimal calcularSaldoTotal() {
+        return resumir(transacoes.listarTodos()).saldo();
+    }
+
+    private TransacaoNaoEncontradaException naoEncontrada(int id) {
+        return new TransacaoNaoEncontradaException("Transação com ID " + id + " não encontrada.");
+    }
+
+    private void validarCampos(String descricao, BigDecimal valor, TipoTransacao tipo, LocalDate data)
+            throws EntradaInvalidaException {
         if (descricao == null || descricao.trim().isEmpty()) {
             throw new EntradaInvalidaException("A descrição não pode ser vazia.");
         }
-        if (valor <= 0) {
+        if (descricao.trim().length() > TAMANHO_MAXIMO_DESCRICAO) {
+            throw new EntradaInvalidaException("A descrição deve ter no máximo " + TAMANHO_MAXIMO_DESCRICAO + " caracteres.");
+        }
+        if (valor == null || valor.signum() <= 0) {
             throw new EntradaInvalidaException("O valor deve ser maior que zero.");
+        }
+        if (valor.compareTo(VALOR_MAXIMO) > 0) {
+            throw new EntradaInvalidaException("O valor máximo permitido é " + VALOR_MAXIMO + ".");
+        }
+        if (tipo == null) {
+            throw new EntradaInvalidaException("Informe se é receita ou despesa.");
+        }
+        if (data == null) {
+            throw new EntradaInvalidaException("A data é obrigatória.");
         }
     }
 }
