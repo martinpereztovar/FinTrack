@@ -12,9 +12,11 @@ import utils.Colecoes;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 public class FinTracker {
     private static final BigDecimal VALOR_MAXIMO = new BigDecimal("99999999.99");
@@ -87,6 +89,50 @@ public class FinTracker {
 
     public BigDecimal calcularSaldoTotal() {
         return resumir(transacoes.listarTodos()).saldo();
+    }
+
+    /**
+     * Cria as transações reais das recorrências para cada mês ainda não processado, até a data informada.
+     * Cada regra guarda o último mês processado, então chamar várias vezes não duplica lançamentos
+     * e lançamentos apagados pelo usuário não voltam.
+     *
+     * @return quantidade de transações criadas
+     */
+    public int gerarOcorrenciasPendentes(LocalDate hoje) {
+        YearMonth mesAtual = YearMonth.from(hoje);
+        List<Transacao> novas = new ArrayList<>();
+        List<TransacaoMensal> regrasAtualizadas = new ArrayList<>();
+
+        for (TransacaoMensal regra : recorrencias.listarTodos()) {
+            YearMonth ultimoProcessado = regra.getGeradoAte();
+            YearMonth mes = ultimoProcessado == null ? YearMonth.from(regra.getDataInicio()) : ultimoProcessado.plusMonths(1);
+
+            for (; !mes.isAfter(mesAtual); mes = mes.plusMonths(1)) {
+                LocalDate data = regra.dataEm(mes);
+                if (data.isAfter(hoje)) {
+                    break;
+                }
+                if (!data.isBefore(regra.getDataInicio())) {
+                    novas.add(regra.gerarOcorrencia(mes));
+                }
+                ultimoProcessado = mes;
+            }
+
+            if (!Objects.equals(ultimoProcessado, regra.getGeradoAte())) {
+                regra.setGeradoAte(ultimoProcessado);
+                regrasAtualizadas.add(regra);
+            }
+        }
+
+        transacoes.adicionarTodos(novas);
+        for (TransacaoMensal regra : regrasAtualizadas) {
+            try {
+                recorrencias.atualizar(regra);
+            } catch (TransacaoNaoEncontradaException e) {
+                throw new IllegalStateException("Recorrência removida durante a geração.", e);
+            }
+        }
+        return novas.size();
     }
 
     private TransacaoNaoEncontradaException naoEncontrada(int id) {
