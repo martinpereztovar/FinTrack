@@ -1,39 +1,85 @@
 # FinTrack
 
-Sistema de controle de finanças pessoais via console, feito em Java puro.
+Sistema de controle de finanças pessoais em Java, com interface gráfica (JavaFX), persistência em banco de dados (SQLite via JDBC) e testes automatizados (JUnit 5).
+
+> A versão anterior, de console, está preservada na tag `v1-console`
+> (`git checkout v1-console`).
 
 ## Funcionalidades
 
-- Adicionar transações (receitas ou despesas)
-- Adicionar transações mensais recorrentes (ex: salário fixo, assinaturas)
-- Listar todas as transações
-- Listar transações filtradas por tipo (receitas ou despesas)
-- Mostrar saldo atual
-- Remover uma transação por ID
+- Cadastrar receitas e despesas, com data escolhida em um calendário
+- Editar e remover transações (com confirmação ao remover)
+- Listar em tabela, com filtro por tipo (receita/despesa) e por mês
+- Saldo atual sempre visível
+- Transações mensais recorrentes (salário, assinaturas, aluguel): a cada mês o sistema gera automaticamente o lançamento real, sem duplicar e respeitando meses curtos (dia 31 vira o último dia de fevereiro, por exemplo)
+- Tela de recorrências para consultar e remover regras (o histórico já gerado é mantido)
+- Relatório com total de receitas, despesas, saldo e gráfico de pizza, por mês ou geral
 
-## Estrutura de pacotes
+## Tecnologias
+
+| Conceito | Onde aparece |
+|---|---|
+| Generics | `Repositorio<T>`, `RepositorioGenerico<T>`, `DaoJdbc<T>`, `Colecoes` (curingas `? extends T`, `? super T`) |
+| JavaFX + FXML + CSS | `src/main/resources/fxml`, `src/main/resources/css`, pacote `ui` |
+| JDBC | `Conexao`, `TransacaoDAO`, `RecorrenciaDAO` (`PreparedStatement`, `ResultSet`, `commit`/`rollback`) |
+| JUnit 5 | `src/test/java` (68 testes, DAOs testados com SQLite em memória) |
+
+Valores monetários usam `BigDecimal` (duas casas), evitando erros de arredondamento de `double`.
+
+## Estrutura
 
 ```
 FinTrack/
+├── pom.xml
 └── src/
-    ├── app/          -> Main.java (menu interativo)
-    ├── controller/    -> FinTracker.java (lógica de gerenciamento)
-    ├── model/         -> Transacao.java, TransacaoMensal.java
-    ├── exceptions/    -> EntradaInvalidaException.java, TransacaoNaoEncontradaException.java
-    └── utils/         -> Formatador.java
+    ├── main/
+    │   ├── java/
+    │   │   ├── app/          -> FinApp (inicia o JavaFX)
+    │   │   ├── ui/           -> controllers das telas, Navegacao, Alertas
+    │   │   ├── controller/   -> FinTracker (regras de negócio e geração de recorrências)
+    │   │   ├── repository/   -> Repositorio<T>, RepositorioGenerico<T>
+    │   │   ├── dao/          -> Conexao, DaoJdbc<T>, TransacaoDAO, RecorrenciaDAO
+    │   │   ├── model/        -> Transacao, TransacaoMensal, TipoTransacao, Resumo, Entidade
+    │   │   ├── exceptions/   -> exceções de domínio e de persistência
+    │   │   └── utils/        -> Formatador, Colecoes
+    │   └── resources/
+    │       ├── fxml/         -> principal, transacao-form, relatorio, recorrencias
+    │       └── css/          -> estilo.css
+    └── test/java/            -> testes por pacote
 ```
 
-## Como compilar e executar
+`FinTracker` depende apenas da interface `Repositorio`, então as regras de negócio são testadas com a versão em memória, sem banco.
 
-Na pasta `FinTrack`:
+## Banco de dados
+
+SQLite, em um arquivo `fintrack.db` criado automaticamente na pasta de execução (ignorado pelo Git).
+
+```sql
+CREATE TABLE recorrencias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    descricao VARCHAR(100) NOT NULL,
+    valor DECIMAL(10,2) NOT NULL,
+    tipo VARCHAR(10) NOT NULL,
+    data_inicio DATE NOT NULL,
+    dia_do_mes INTEGER NOT NULL,
+    gerado_ate VARCHAR(7)            -- último mês já gerado (AAAA-MM)
+);
+
+CREATE TABLE transacoes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    descricao VARCHAR(100) NOT NULL,
+    valor DECIMAL(10,2) NOT NULL,
+    tipo VARCHAR(10) NOT NULL,       -- RECEITA ou DESPESA
+    data DATE NOT NULL,
+    recorrencia_id INTEGER REFERENCES recorrencias(id) ON DELETE SET NULL
+);
+```
+
+## Como executar
+
+Requisitos: JDK 17 ou superior e Maven. As dependências (JavaFX, SQLite JDBC, JUnit) são baixadas pelo Maven na primeira execução.
 
 ```
-javac -encoding UTF-8 -d out src/app/*.java src/controller/*.java src/model/*.java src/exceptions/*.java src/utils/*.java
-java -cp out app.Main
-```
-
-Se os acentos aparecerem incorretos no console do Windows (cmd/PowerShell), rode antes:
-
-```
-chcp 65001
+mvn javafx:run     # abre a aplicação
+mvn test           # roda os testes
 ```
