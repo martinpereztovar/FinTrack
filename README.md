@@ -19,7 +19,7 @@ Sistema de controle de finanças pessoais em Java, com interface gráfica (JavaF
 
 | Conceito | Onde aparece |
 |---|---|
-| Generics | `Repositorio<T>`, `RepositorioGenerico<T>`, `DaoJdbc<T>`, `Colecoes` (curingas `? extends T`, `? super T`) |
+| Generics | `Repositorio<T>`, `RepositorioGenerico<T>`, `DaoJdbc<T>`, `Colecoes` (curingas `?`, `? extends T`, `? super T`) |
 | JavaFX + FXML + CSS | `src/main/resources/fxml`, `src/main/resources/css`, pacote `ui` |
 | JDBC | `Conexao`, `TransacaoDAO`, `RecorrenciaDAO` (`PreparedStatement`, `ResultSet`, `commit`/`rollback`) |
 | JUnit 5 | `src/test/java` (81 testes, DAOs testados com SQLite em memória) |
