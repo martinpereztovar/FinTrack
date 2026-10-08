@@ -147,6 +147,15 @@ class FinTrackerTest {
     }
 
     @Test
+    void mesesComTransacoesSaoDistintosEDoMaisRecenteParaOMaisAntigo() throws Exception {
+        adicionar("a", "1", TipoTransacao.RECEITA, LocalDate.of(2025, 1, 10));
+        adicionar("b", "1", TipoTransacao.RECEITA, LocalDate.of(2025, 3, 5));
+        adicionar("c", "1", TipoTransacao.RECEITA, LocalDate.of(2025, 3, 25));
+
+        assertEquals(List.of(YearMonth.of(2025, 3), YearMonth.of(2025, 1)), finTracker.mesesComTransacoes());
+    }
+
+    @Test
     void resumirSeparaReceitasEDespesas() throws Exception {
         adicionar("a", "100", TipoTransacao.RECEITA, HOJE);
         adicionar("b", "30", TipoTransacao.DESPESA, HOJE);

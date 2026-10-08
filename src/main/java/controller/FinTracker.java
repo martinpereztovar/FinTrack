@@ -77,6 +77,15 @@ public class FinTracker {
         return filtradas;
     }
 
+    /** Meses que possuem transações, do mais recente para o mais antigo. */
+    public List<YearMonth> mesesComTransacoes() {
+        return transacoes.listarTodos().stream()
+                .map(t -> YearMonth.from(t.getData()))
+                .distinct()
+                .sorted(Comparator.reverseOrder())
+                .toList();
+    }
+
     public List<TransacaoMensal> listarRecorrencias() {
         return recorrencias.listarTodos();
     }
