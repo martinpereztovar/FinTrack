@@ -1,0 +1,155 @@
+.root {
+    -cor-fundo: #f4f6f9;
+    -cor-superficie: #ffffff;
+    -cor-borda: #d9dee6;
+    -cor-texto: #1f2933;
+    -cor-suave: #66707d;
+    -cor-primaria: #2563eb;
+    -cor-primaria-escura: #1d4ed8;
+    -cor-receita: #15803d;
+    -cor-despesa: #c62828;
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+    -fx-text-fill: -cor-texto;
+}
+
+.raiz {
+    -fx-background-color: -cor-fundo;
+}
+
+.cabecalho {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: transparent transparent -cor-borda transparent;
+}
+
+.titulo {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-primaria;
+}
+
+.titulo-tela {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.rotulo-saldo {
+    -fx-text-fill: -cor-suave;
+}
+
+.valor-saldo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.valor-saldo.positivo { -fx-text-fill: -cor-receita; }
+.valor-saldo.negativo { -fx-text-fill: -cor-despesa; }
+
+.resumo, .dica {
+    -fx-text-fill: -cor-suave;
+}
+
+.dica {
+    -fx-font-size: 12px;
+}
+
+.erro {
+    -fx-text-fill: -cor-despesa;
+    -fx-font-weight: bold;
+}
+
+.button {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #eef2f7;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.botao-primario {
+    -fx-background-color: -cor-primaria;
+    -fx-border-color: -cor-primaria;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.botao-primario:hover {
+    -fx-background-color: -cor-primaria-escura;
+}
+
+.botao-perigo {
+    -fx-text-fill: -cor-despesa;
+}
+
+.table-view {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #eef2f7;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+}
+
+.table-row-cell {
+    -fx-cell-size: 34px;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #dbe7ff;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -cor-texto;
+}
+
+.table-cell {
+    -fx-alignment: CENTER-LEFT;
+}
+
+.table-cell.coluna-valor {
+    -fx-alignment: CENTER-RIGHT;
+}
+
+.table-cell.receita, .cartao-valor.receita { -fx-text-fill: -cor-receita; }
+.table-cell.despesa, .cartao-valor.despesa { -fx-text-fill: -cor-despesa; }
+
+.cartao {
+    -fx-background-color: -cor-superficie;
+    -fx-border-color: -cor-borda;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 4;
+}
+
+.cartao-rotulo {
+    -fx-text-fill: -cor-suave;
+}
+
+.cartao-valor {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.cartao-valor.positivo { -fx-text-fill: -cor-receita; }
+.cartao-valor.negativo { -fx-text-fill: -cor-despesa; }
+
+.chart-pie.default-color0 { -fx-pie-color: -cor-receita; }
+.chart-pie.default-color1 { -fx-pie-color: -cor-despesa; }
+.default-color0.chart-legend-item-symbol { -fx-background-color: -cor-receita; }
+.default-color1.chart-legend-item-symbol { -fx-background-color: -cor-despesa; }

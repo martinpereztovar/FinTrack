@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="460.0" spacing="16.0" styleClass="raiz" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.TransacaoFormController">
+   <padding>
+      <Insets bottom="22.0" left="24.0" right="24.0" top="22.0" />
+   </padding>
+   <children>
+      <Label fx:id="lblTitulo" styleClass="titulo-tela" text="Nova transação" />
+      <GridPane hgap="12.0" vgap="14.0">
+         <columnConstraints>
+            <ColumnConstraints minWidth="90.0" prefWidth="110.0" />
+            <ColumnConstraints hgrow="ALWAYS" />
+         </columnConstraints>
+         <children>
+            <Label text="Descrição" GridPane.rowIndex="0" />
+            <TextField fx:id="txtDescricao" promptText="Ex.: Salário, Aluguel..." GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Label text="Valor (R$)" GridPane.rowIndex="1" />
+            <TextField fx:id="txtValor" promptText="0,00" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Label text="Tipo" GridPane.rowIndex="2" />
+            <HBox spacing="18.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+               <children>
+                  <RadioButton fx:id="rbReceita" text="Receita">
+                     <toggleGroup>
+                        <ToggleGroup fx:id="grupoTipo" />
+                     </toggleGroup>
+                  </RadioButton>
+                  <RadioButton fx:id="rbDespesa" selected="true" text="Despesa" toggleGroup="$grupoTipo" />
+               </children>
+            </HBox>
+            <Label fx:id="lblData" text="Data" GridPane.rowIndex="3" />
+            <DatePicker fx:id="dpData" editable="false" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <CheckBox fx:id="chkRecorrente" text="Repetir todo mês" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <HBox fx:id="boxRecorrencia" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
+               <children>
+                  <Label text="No dia" />
+                  <Spinner fx:id="spnDia" prefWidth="90.0" />
+                  <Label styleClass="dica" text="(meses mais curtos usam o último dia)" />
+               </children>
+            </HBox>
+         </children>
+      </GridPane>
+      <Label fx:id="lblErro" styleClass="erro" wrapText="true" />
+      <HBox alignment="CENTER_RIGHT" spacing="10.0">
+         <children>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button cancelButton="true" onAction="#cancelar" text="Cancelar" />
+            <Button defaultButton="true" onAction="#salvar" styleClass="botao-primario" text="Salvar" />
+         </children>
+      </HBox>
+   </children>
+</VBox>

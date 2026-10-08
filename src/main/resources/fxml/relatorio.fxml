@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="520.0" spacing="16.0" styleClass="raiz" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.RelatorioController">
+   <padding>
+      <Insets bottom="22.0" left="24.0" right="24.0" top="22.0" />
+   </padding>
+   <children>
+      <Label styleClass="titulo-tela" text="Relatório financeiro" />
+      <HBox alignment="CENTER_LEFT" spacing="10.0">
+         <children>
+            <Label text="Período" />
+            <ComboBox fx:id="cmbMes" prefWidth="170.0" />
+         </children>
+      </HBox>
+      <HBox spacing="12.0">
+         <children>
+            <VBox styleClass="cartao" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="cartao-rotulo" text="Receitas" />
+                  <Label fx:id="lblReceitas" styleClass="cartao-valor, receita" text="R$ 0,00" />
+               </children>
+            </VBox>
+            <VBox styleClass="cartao" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="cartao-rotulo" text="Despesas" />
+                  <Label fx:id="lblDespesas" styleClass="cartao-valor, despesa" text="R$ 0,00" />
+               </children>
+            </VBox>
+            <VBox styleClass="cartao" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="cartao-rotulo" text="Saldo" />
+                  <Label fx:id="lblSaldo" styleClass="cartao-valor" text="R$ 0,00" />
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+      <PieChart fx:id="grafico" labelsVisible="false" legendSide="BOTTOM" minHeight="260.0" />
+      <Label fx:id="lblVazio" styleClass="dica" text="Sem transações no período." />
+      <HBox alignment="CENTER_RIGHT">
+         <children>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button cancelButton="true" defaultButton="true" onAction="#fechar" text="Fechar" />
+         </children>
+      </HBox>
+   </children>
+</VBox>
