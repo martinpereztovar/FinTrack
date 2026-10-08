@@ -10,6 +10,7 @@ import java.time.YearMonth;
  */
 public class TransacaoMensal extends Transacao {
     private int diaDoMes;
+    private YearMonth geradoAte;
 
     public TransacaoMensal(Integer id, String descricao, BigDecimal valor, TipoTransacao tipo,
                            LocalDate dataInicio, int diaDoMes) {
@@ -23,6 +24,15 @@ public class TransacaoMensal extends Transacao {
 
     public void setDiaDoMes(int diaDoMes) {
         this.diaDoMes = diaDoMes;
+    }
+
+    /** Último mês já processado pela geração automática; nulo se ainda não gerou nada. */
+    public YearMonth getGeradoAte() {
+        return geradoAte;
+    }
+
+    public void setGeradoAte(YearMonth geradoAte) {
+        this.geradoAte = geradoAte;
     }
 
     public LocalDate getDataInicio() {
