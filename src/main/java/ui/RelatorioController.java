@@ -28,7 +28,7 @@ public class RelatorioController {
 
     @FXML
     private void initialize() {
-        cmbMes.valueProperty().addListener((obs, antigo, novo) -> {
+        cmbMes.setOnAction(evento -> {
             if (finTracker != null && !atualizando) {
                 atualizar();
             }

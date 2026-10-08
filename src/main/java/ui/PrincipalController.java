@@ -78,8 +78,8 @@ public class PrincipalController {
 
         cmbTipo.getItems().setAll(TODOS_TIPOS, SO_RECEITAS, SO_DESPESAS);
         cmbTipo.setValue(TODOS_TIPOS);
-        cmbTipo.valueProperty().addListener((obs, antigo, novo) -> atualizarSePossivel());
-        cmbMes.valueProperty().addListener((obs, antigo, novo) -> atualizarSePossivel());
+        cmbTipo.setOnAction(evento -> atualizarSePossivel());
+        cmbMes.setOnAction(evento -> atualizarSePossivel());
     }
 
     public void init(FinTracker finTracker) {

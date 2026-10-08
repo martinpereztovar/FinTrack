@@ -4,6 +4,7 @@ import exceptions.PersistenciaException;
 import exceptions.TransacaoNaoEncontradaException;
 import model.Entidade;
 import repository.Repositorio;
+import utils.Colecoes;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -67,7 +68,7 @@ abstract class DaoJdbc<T extends Entidade> implements Repositorio<T> {
                 conexao.setAutoCommit(autoCommit);
             }
         } catch (SQLException e) {
-            throw falha("adicionar vários registros", e);
+            throw falha("adicionar " + Colecoes.descreverQuantidade(entidades), e);
         }
     }
 

@@ -19,6 +19,12 @@ public class Colecoes {
         return resultado;
     }
 
+    /** Aceita coleção de qualquer tipo (curinga ?), pois só precisa da quantidade. */
+    public static String descreverQuantidade(Collection<?> itens) {
+        int quantidade = itens.size();
+        return quantidade + (quantidade == 1 ? " registro" : " registros");
+    }
+
     public static <T> BigDecimal somar(Collection<? extends T> itens, Function<? super T, BigDecimal> extrator) {
         BigDecimal total = BigDecimal.ZERO;
         for (T item : itens) {
